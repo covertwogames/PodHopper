@@ -3,29 +3,34 @@ package au.com.shiftyjelly.pocketcasts
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.Fragment
 import au.com.shiftyjelly.pocketcasts.compose.AutomotiveTheme
 import au.com.shiftyjelly.pocketcasts.compose.extensions.contentWithoutConsumedInsets
 import au.com.shiftyjelly.pocketcasts.compose.theme
-import au.com.shiftyjelly.pocketcasts.settings.R as SR
+import au.com.shiftyjelly.pocketcasts.settings.privacy.PodHopperPrivacyBlock
+import au.com.shiftyjelly.pocketcasts.settings.privacy.PodHopperPrivacyText
 
 /**
- * PodHopper: the car Privacy Policy screen. It renders the exact same policy strings the phone
- * uses (modules/features/settings podhopper_privacy_*), so the two can never drift apart, laid out
- * for the car with larger type and the same section order as the phone.
+ * PodHopper: the car Privacy Policy screen, reached while parked from the About page. The car has
+ * no web browser, so the full text is built in. It shows the exact same text the phone uses
+ * ([PodHopperPrivacyText] in modules/features/settings), so the two can never drift apart, laid
+ * out for the car with the same type sizes as the car Terms of Service page.
  */
 class AutomotivePrivacyFragment : Fragment() {
 
@@ -40,58 +45,94 @@ class AutomotivePrivacyFragment : Fragment() {
     }
 }
 
+/**
+ * A lazy list, because the policy is long and a head unit should only lay out what is on screen.
+ */
 @Composable
 private fun PrivacyContent() {
-    val sections = listOf(
-        SR.string.podhopper_privacy_short_heading to SR.string.podhopper_privacy_short_body,
-        SR.string.podhopper_privacy_local_heading to SR.string.podhopper_privacy_local_body,
-        SR.string.podhopper_privacy_sync_heading to SR.string.podhopper_privacy_sync_body,
-        SR.string.podhopper_privacy_dont_heading to SR.string.podhopper_privacy_dont_body,
-        SR.string.podhopper_privacy_security_heading to SR.string.podhopper_privacy_security_body,
-        SR.string.podhopper_privacy_children_heading to SR.string.podhopper_privacy_children_body,
-        SR.string.podhopper_privacy_changes_heading to SR.string.podhopper_privacy_changes_body,
-        SR.string.podhopper_privacy_contact_heading to SR.string.podhopper_privacy_contact_body,
-    )
-    val scrollState = rememberScrollState()
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(scrollState)
-            .padding(horizontal = 48.dp, vertical = 40.dp),
+    val primary = MaterialTheme.theme.colors.primaryText01
+    val secondary = MaterialTheme.theme.colors.primaryText02
+
+    LazyColumn(
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = 48.dp, vertical = 40.dp),
     ) {
-        Text(
-            text = stringResource(SR.string.podhopper_privacy_title),
-            fontSize = 34.sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.theme.colors.primaryText01,
-        )
-        Text(
-            text = stringResource(SR.string.podhopper_privacy_updated),
-            fontSize = 20.sp,
-            color = MaterialTheme.theme.colors.primaryText02,
-            modifier = Modifier.padding(top = 6.dp),
-        )
-        Text(
-            text = stringResource(SR.string.podhopper_privacy_intro),
-            fontSize = 24.sp,
-            lineHeight = 34.sp,
-            color = MaterialTheme.theme.colors.primaryText01,
-            modifier = Modifier.padding(top = 20.dp),
-        )
-        sections.forEach { (headingRes, bodyRes) ->
+        item {
             Text(
-                text = stringResource(headingRes),
-                fontSize = 26.sp,
+                text = PodHopperPrivacyText.TITLE,
+                fontSize = 34.sp,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.theme.colors.primaryText01,
-                modifier = Modifier.padding(top = 28.dp, bottom = 6.dp),
+                color = primary,
             )
+        }
+        item {
             Text(
-                text = stringResource(bodyRes),
+                text = PodHopperPrivacyText.LAST_UPDATED,
+                fontSize = 20.sp,
+                color = secondary,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+        }
+        items(PodHopperPrivacyText.intro) { paragraph ->
+            Text(
+                text = paragraph,
                 fontSize = 24.sp,
                 lineHeight = 34.sp,
-                color = MaterialTheme.theme.colors.primaryText02,
+                color = primary,
+                modifier = Modifier.padding(top = 20.dp),
             )
+        }
+        PodHopperPrivacyText.sections.forEach { section ->
+            item {
+                Text(
+                    text = section.heading,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = primary,
+                    modifier = Modifier.padding(top = 28.dp, bottom = 6.dp),
+                )
+            }
+            items(section.blocks) { block ->
+                val lead = block.lead
+                val blockText = buildAnnotatedString {
+                    if (lead != null) {
+                        withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = primary)) {
+                            append(lead)
+                        }
+                        append(" ")
+                    }
+                    append(block.text)
+                }
+                when (block) {
+                    is PodHopperPrivacyBlock.Paragraph -> {
+                        Text(
+                            text = blockText,
+                            fontSize = 24.sp,
+                            lineHeight = 34.sp,
+                            color = secondary,
+                            modifier = Modifier.padding(bottom = 14.dp),
+                        )
+                    }
+
+                    is PodHopperPrivacyBlock.Bullet -> {
+                        Row(modifier = Modifier.padding(start = 12.dp, bottom = 10.dp)) {
+                            Text(
+                                text = "\u2022",
+                                fontSize = 24.sp,
+                                lineHeight = 34.sp,
+                                color = secondary,
+                                modifier = Modifier.padding(end = 14.dp),
+                            )
+                            Text(
+                                text = blockText,
+                                fontSize = 24.sp,
+                                lineHeight = 34.sp,
+                                color = secondary,
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }

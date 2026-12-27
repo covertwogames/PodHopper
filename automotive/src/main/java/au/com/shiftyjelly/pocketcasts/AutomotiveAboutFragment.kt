@@ -67,7 +67,7 @@ class AutomotiveAboutFragment : Fragment() {
 
     private fun openHelp() {
         val heading = getString(LR.string.settings_title_help)
-        val body = "Web: podhopper.app\n\nEmail: support@covertwogames.com"
+        val body = "Web: podhopper.app\n\nEmail: feedback@podhopper.app"
         addPage(AutomotiveTextPageFragment.newInstance(heading, body))
     }
 
