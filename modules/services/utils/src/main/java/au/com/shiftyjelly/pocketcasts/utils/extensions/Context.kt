@@ -10,7 +10,9 @@ import android.view.accessibility.AccessibilityManager
 import androidx.appcompat.app.AppCompatActivity
 
 fun Context.getLaunchActivityPendingIntent(): PendingIntent {
+    // PodHopper: the TV app has no ordinary launcher entry, only a TV one, so fall back to that.
     val intent = packageManager.getLaunchIntentForPackage(packageName)
+        ?: packageManager.getLeanbackLaunchIntentForPackage(packageName)
     return PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 }
 

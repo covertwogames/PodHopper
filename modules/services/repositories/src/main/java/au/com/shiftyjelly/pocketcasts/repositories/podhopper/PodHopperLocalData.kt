@@ -19,8 +19,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 
 /**
- * PodHopper: removes everything an account left on this device. Used when a car or watch ends up
- * signed out, and when a phone was removed from the account's list of signed-in devices.
+ * PodHopper: removes everything an account left on this device. Used when a car, watch or TV
+ * ends up signed out, and when a phone was removed from the account's list of signed-in devices.
  *
  * What goes: the podcasts and their episodes (which carry the listening history), the Up Next
  * queue, filters, folders, search history, uploaded files, downloaded episode files, and this

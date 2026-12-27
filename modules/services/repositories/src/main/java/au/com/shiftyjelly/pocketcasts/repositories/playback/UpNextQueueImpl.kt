@@ -472,7 +472,8 @@ class UpNextQueueImpl @Inject constructor(
         // is blocked in the refresh path for that reason, but this is a second, independent door
         // into the download queue, so it has to be closed too or queueing an episode would start a
         // download in the car regardless.
-        if (Util.isAutomotive(application)) {
+        // The TV app streams only as well.
+        if (Util.isAutomotive(application) || Util.isTv(application)) {
             return
         }
         if (settings.autoDownloadUpNext.value) {

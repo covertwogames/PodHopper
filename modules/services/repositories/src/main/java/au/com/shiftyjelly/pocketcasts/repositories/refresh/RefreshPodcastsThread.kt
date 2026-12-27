@@ -259,8 +259,9 @@ class RefreshPodcastsThread(
             // discretionary writes that would spend that allowance on episodes nobody plays. The
             // block is here rather than only in the car's settings so that a per-podcast flag left
             // behind by an earlier build cannot start downloads on its own.
-            if (Util.isAutomotive(context)) {
-                LogBuffer.i(LogBuffer.TAG_BACKGROUND_TASKS, "Auto download skipped: the car streams only")
+            // The TV app streams only as well: it has no downloads screen and no way to manage them.
+            if (Util.isAutomotive(context) || Util.isTv(context)) {
+                LogBuffer.i(LogBuffer.TAG_BACKGROUND_TASKS, "Auto download skipped: this device streams only")
             } else {
                 val episodes = runBlocking {
                     // PodHopper: give recently failed automatic downloads another chance before

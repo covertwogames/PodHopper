@@ -13,7 +13,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Devices
@@ -21,11 +20,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.IconButton
-import androidx.tv.material3.IconButtonDefaults
 import androidx.tv.material3.MaterialTheme
-import au.com.shiftyjelly.pocketcasts.compose.AppTheme
-import au.com.shiftyjelly.pocketcasts.theme.TvColors
-import au.com.shiftyjelly.pocketcasts.ui.theme.Theme
+import au.com.shiftyjelly.pocketcasts.theme.TvButtonDefaults
+import au.com.shiftyjelly.pocketcasts.theme.TvTheme
+import au.com.shiftyjelly.pocketcasts.theme.tvColors
+import au.com.shiftyjelly.pocketcasts.R
 import au.com.shiftyjelly.pocketcasts.images.R as IR
 import au.com.shiftyjelly.pocketcasts.localization.R as LR
 
@@ -36,56 +35,71 @@ fun TvTopBar(
     onTabSelect: (Int) -> Unit,
     onProfileClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onTabClick: (Int) -> Unit = {},
+    autoFocusSelectedTab: Boolean = true,
+    onSelectedTabFocus: () -> Unit = {},
+    focusSelectedTab: Boolean = false,
+    onConsumeFocusRequest: () -> Unit = {},
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 32.dp, vertical = 16.dp),
+            .padding(start = 42.dp, end = 42.dp, top = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Image(
-            painter = painterResource(IR.drawable.ic_pocket_casts_logo),
-            contentDescription = stringResource(LR.string.app_name),
-            modifier = Modifier.size(40.dp),
+        TvProfileButton(
+            onClick = onProfileClick,
         )
         Spacer(modifier = Modifier.weight(1f))
         TvTabBar(
             tabs = tabs,
             selectedTabIndex = selectedTabIndex,
             onTabSelect = onTabSelect,
+            onTabClick = onTabClick,
+            autoFocusSelectedTab = autoFocusSelectedTab,
+            onSelectedTabFocus = onSelectedTabFocus,
+            focusSelectedTab = focusSelectedTab,
+            onConsumeFocusRequest = onConsumeFocusRequest,
         )
         Spacer(modifier = Modifier.weight(1f))
-        IconButton(
-            onClick = onProfileClick,
-            colors = IconButtonDefaults.colors(
-                containerColor = TvColors.Gray,
-                contentColor = Color.White,
-                focusedContainerColor = Color.White,
-                focusedContentColor = TvColors.Dark,
-            ),
-            modifier = Modifier.size(40.dp),
-        ) {
-            Icon(
-                painter = painterResource(IR.drawable.ic_profile),
-                contentDescription = stringResource(LR.string.profile),
-                modifier = Modifier.padding(8.dp),
-            )
-        }
+        Image(
+            painter = painterResource(R.drawable.podhopper_tv_logo),
+            contentDescription = stringResource(LR.string.app_name),
+            // The full PodHopper logo with the name. The picture is exactly 4.5 times as wide
+            // as it is tall.
+            modifier = Modifier.size(width = 162.dp, height = 36.dp),
+        )
+    }
+}
+
+@Composable
+private fun TvProfileButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    IconButton(
+        onClick = onClick,
+        colors = TvButtonDefaults.iconButtonColors(containerColor = MaterialTheme.tvColors.backgroundOverlay),
+        modifier = modifier.size(30.dp),
+    ) {
+        Icon(
+            painter = painterResource(IR.drawable.ic_profile),
+            contentDescription = stringResource(LR.string.profile),
+            modifier = Modifier.padding(8.dp),
+        )
     }
 }
 
 @Preview(device = Devices.TV_1080p)
 @Composable
 private fun TvTopBarPreview() {
-    AppTheme(themeType = Theme.ThemeType.EXTRA_DARK) {
-        MaterialTheme {
-            var selectedIndex by remember { mutableIntStateOf(1) }
-            TvTopBar(
-                tabs = TvTab.entries,
-                selectedTabIndex = selectedIndex,
-                onTabSelect = { selectedIndex = it },
-                onProfileClick = {},
-            )
-        }
+    TvTheme {
+        var selectedIndex by remember { mutableIntStateOf(1) }
+        TvTopBar(
+            tabs = TvTab.entries,
+            selectedTabIndex = selectedIndex,
+            onTabSelect = { selectedIndex = it },
+            onProfileClick = {},
+        )
     }
 }

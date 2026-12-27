@@ -1,67 +1,37 @@
 package au.com.shiftyjelly.pocketcasts.onboarding.signin
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import au.com.shiftyjelly.pocketcasts.repositories.podcast.PodcastManager
-import au.com.shiftyjelly.pocketcasts.repositories.refresh.RefreshPodcastsTask
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.InstallIn
+import au.com.shiftyjelly.pocketcasts.repositories.podhopper.PodHopperPositionSync
+import au.com.shiftyjelly.pocketcasts.repositories.podhopper.PodHopperSubscriptionSync
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.hilt.components.SingletonComponent
 import javax.inject.Inject
-import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 
-fun interface SyncCompletionWaiter {
-    suspend fun awaitCompletion()
-}
-
-@Module
-@InstallIn(SingletonComponent::class)
-object SyncCompletionModule {
-    @Provides
-    fun provideSyncCompletionWaiter(
-        @ApplicationContext context: Context,
-        podcastManager: PodcastManager,
-    ): SyncCompletionWaiter = SyncCompletionWaiter {
-        RefreshPodcastsTask.runNowSync(context, CoroutineScope(EmptyCoroutineContext))
-        awaitSubscriptionQueueDrain(podcastManager)
-    }
-
-    private suspend fun awaitSubscriptionQueueDrain(podcastManager: PodcastManager) {
-        var consecutiveEmptyChecks = 0
-        var totalChecks = 0
-        while (consecutiveEmptyChecks < REQUIRED_EMPTY_CHECKS && totalChecks < MAX_TOTAL_CHECKS) {
-            delay(SUBSCRIPTION_POLL_INTERVAL_MS)
-            if (podcastManager.isSubscribingToPodcasts()) {
-                consecutiveEmptyChecks = 0
-            } else {
-                consecutiveEmptyChecks++
-            }
-            totalChecks++
-        }
-    }
-}
-
-private const val SUBSCRIPTION_POLL_INTERVAL_MS = 300L
-private const val REQUIRED_EMPTY_CHECKS = 5
-private const val MAX_TOTAL_CHECKS = 100 // 30 seconds max wait
-
+/**
+ * PodHopper: the short wait right after signing in on a TV, while the account's podcasts, queue
+ * and listening positions arrive.
+ *
+ * Followed podcasts are fetched one feed at a time, so a large library takes a while. The wait is
+ * capped: when the cap is reached the app moves on to Home and the rest keeps arriving in the
+ * background, appearing on screen as it lands.
+ */
 @HiltViewModel
 class TvSyncingViewModel @Inject constructor(
     private val podcastManager: PodcastManager,
-    private val syncCompletionWaiter: SyncCompletionWaiter,
+    private val subscriptionSync: PodHopperSubscriptionSync,
+    private val positionSync: PodHopperPositionSync,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TvSyncingUiState())
@@ -87,20 +57,34 @@ class TvSyncingViewModel @Inject constructor(
         viewModelScope.launch {
             val minimumDisplayTime = launch { delay(MIN_DISPLAY_TIME_MS) }
             try {
-                podcastManager.refreshPodcastsAfterSignIn()
-                syncCompletionWaiter.awaitCompletion()
+                // Signing in already started this. Asking again is ignored while it is running,
+                // and makes sure one is running by the time the wait below begins.
+                subscriptionSync.pullSubscriptions()
+                withTimeoutOrNull(MAX_SUBSCRIPTION_WAIT_MS) {
+                    while (subscriptionSync.isSyncing()) {
+                        delay(SYNC_POLL_INTERVAL_MS)
+                    }
+                }
+                // Where each episode was left on other devices, what was finished, and the queue.
+                // Off the main thread: this makes network calls and waits for their answers.
+                withTimeoutOrNull(MAX_POSITION_WAIT_MS) {
+                    withContext(Dispatchers.IO) { positionSync.fullSyncBlocking(force = true) }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Timber.e(e, "Sync failed during onboarding")
+                Timber.e(e, "PodHopper TV: first sync after sign-in failed")
             }
             minimumDisplayTime.join()
             _uiState.update { it.copy(syncComplete = true) }
         }
     }
 
-    companion object {
-        internal const val MIN_DISPLAY_TIME_MS = 3_000L
+    private companion object {
+        const val MIN_DISPLAY_TIME_MS = 3_000L
+        const val SYNC_POLL_INTERVAL_MS = 300L
+        const val MAX_SUBSCRIPTION_WAIT_MS = 45_000L
+        const val MAX_POSITION_WAIT_MS = 20_000L
     }
 }
 

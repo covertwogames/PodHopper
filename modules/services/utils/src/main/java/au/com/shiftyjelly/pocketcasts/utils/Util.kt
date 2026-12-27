@@ -31,11 +31,15 @@ object Util {
 
     fun isWearOs(context: Context): Boolean = appInfoHasBoolean("pocketcasts_wear_os", context)
 
+    // PodHopper: true only in the Android TV app, whose manifest alone declares the flag.
+    fun isTv(context: Context): Boolean = appInfoHasBoolean("podhopper_tv", context)
+
     // Caching this value since it will always be the same for a given app
     fun getAppPlatform(context: Context): AppPlatform = appPlatform ?: run {
         val value = when {
             isAutomotive(context) -> AppPlatform.Automotive
             isWearOs(context) -> AppPlatform.WearOs
+            isTv(context) -> AppPlatform.Tv
             else -> AppPlatform.Phone
         }
         appPlatform = value

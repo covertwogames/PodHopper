@@ -188,6 +188,12 @@ class PodHopperSubscriptionSync @Inject constructor(
     }
 
     /**
+     * True while a sync pass is running. The TV app's first screen after sign-in waits on this, so
+     * it can show the library arriving before it opens Home.
+     */
+    fun isSyncing(): Boolean = syncInFlight.get()
+
+    /**
      * Throttled pull for frequent triggers like navigation and the foreground timer. Skips if a
      * pull already ran within the throttle window, so rapid navigation does not fire a burst of
      * redundant requests. Picks up both new subscribes and unsubscribes, same as any pull.

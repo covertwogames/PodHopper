@@ -224,7 +224,8 @@ open class PlaybackManager @Inject constructor(
         mainThreadContext = Dispatchers.Main,
     )
 
-    private var audioNoisyManager = AudioNoisyManager(application)
+    // PodHopper: on a TV, playback also pauses when the TV it is plugged into goes away.
+    private var audioNoisyManager = AudioNoisyManager(application, pausesOnHdmiDisconnect = Util.isTv(application))
 
     private val bookmarkTonePlayer: MediaPlayer by lazy {
         MediaPlayer().apply {
@@ -1920,7 +1921,7 @@ open class PlaybackManager @Inject constructor(
         return when (Util.getAppPlatform(application)) {
             AppPlatform.Automotive -> episodeWithSource?.first ?: episodeManager.findLatestEpisodeToPlayBlocking()
 
-            AppPlatform.WearOs -> episodeWithSource?.first
+            AppPlatform.WearOs, AppPlatform.Tv -> episodeWithSource?.first
 
             AppPlatform.Phone -> {
                 if (episodeWithSource != null) {
@@ -2148,6 +2149,17 @@ open class PlaybackManager @Inject constructor(
     }
 
     /**
+     * PodHopper: a TV box or stick keeps running when the TV it is plugged into is switched off
+     * or changes input. Without this it would go on playing to nobody, and the position it
+     * reached would sync to every other device.
+     */
+    override fun onHdmiAudioDisconnected() {
+        if (isPlaying()) {
+            onAudioBecomingNoisy()
+        }
+    }
+
+    /**
      * Check the player is initialised and if we are using the correct player either the system or cast player.
      */
     private suspend fun isPlayerSwitchRequired(): Boolean {
@@ -2308,6 +2320,8 @@ open class PlaybackManager @Inject constructor(
         if (!episode.isDownloaded) {
             if (!Util.isCarUiMode(application) &&
                 !Util.isWearOs(application) &&
+                // PodHopper: the TV app has no screen for this warning, so it must never hold playback back.
+                !Util.isTv(application) &&
                 // The watch handles these warnings before this is called
                 settings.warnOnMeteredNetwork.value &&
                 episode.uuid != lastWarnedPlayedEpisodeUuid &&

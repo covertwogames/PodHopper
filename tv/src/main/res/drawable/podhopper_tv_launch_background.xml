@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PodHopper: what the TV shows from the moment the app is opened until its first screen is
+     drawn. The logo sits exactly where the app's own splash draws it, so the two look like one. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/podhopper_tv_launch_background" />
+    <item
+        android:width="360dp"
+        android:height="236dp"
+        android:drawable="@drawable/podhopper_lockup_stacked_ondark"
+        android:gravity="center" />
+</layer-list>

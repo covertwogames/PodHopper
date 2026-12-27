@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PodHopper for Android TV. Every label here is shown only by the TV app. -->
+<resources>
+
+    <!-- Sign-in: the TV shows a code that is entered in the PodHopper app on a phone -->
+    <string name="podhopper_tv_pairing_title">Sign in to PodHopper</string>
+    <string name="podhopper_tv_pairing_instructions">On your phone:\n\n1. Open PodHopper\n2. Go to Settings, then Sync Account to Another Device\n3. Enter the code shown here</string>
+    <string name="podhopper_tv_pairing_no_account">No account yet? Create one in the PodHopper app on your phone, then come back here.</string>
+    <string name="podhopper_tv_pairing_code_label">Your code</string>
+    <string name="podhopper_tv_pairing_waiting">Waiting for your phone...</string>
+    <string name="podhopper_tv_pairing_expired">That code expired. Get a new one to try again.</string>
+    <string name="podhopper_tv_pairing_error">Could not reach PodHopper. Check this TV\'s connection and try again.</string>
+    <string name="podhopper_tv_pairing_retry">Get a new code</string>
+    <string name="podhopper_tv_terms_notice">By signing in you agree to the PodHopper Terms of Service and Privacy Policy.</string>
+    <string name="podhopper_tv_terms_scan">Terms of Service</string>
+    <string name="podhopper_tv_privacy_scan">Privacy Policy</string>
+
+    <!-- Right after signing in, while the account's podcasts arrive -->
+    <string name="podhopper_tv_syncing_title">You are signed in</string>
+    <string name="podhopper_tv_syncing_subtitle">Loading your podcasts...</string>
+
+    <!-- Home -->
+    <string name="podhopper_tv_home_keep_listening">Keep listening</string>
+    <string name="podhopper_tv_home_your_podcasts">Your podcasts</string>
+    <string name="podhopper_tv_home_top_podcasts">Top podcasts</string>
+
+    <!-- Profile menu -->
+    <string name="podhopper_tv_profile_sign_out">Sign Out</string>
+    <string name="podhopper_tv_profile_sign_out_confirmation_title">Sign out of this TV?</string>
+    <string name="podhopper_tv_profile_sign_out_confirmation_message">Your podcasts, queue and listening history are cleared from this TV. Nothing is removed from your account, and signing in again brings them back.</string>
+
+    <!-- Search -->
+    <string name="podhopper_tv_search_prompt">Search podcasts</string>
+    <string name="podhopper_tv_search_hint">Search for a podcast by name</string>
+    <string name="podhopper_tv_search_no_results">No podcasts found</string>
+    <string name="podhopper_tv_search_error">The search could not be completed. Check this TV\'s connection.</string>
+
+    <!-- Settings -->
+    <string name="podhopper_tv_settings_privacy_policy">Privacy Policy</string>
+    <string name="podhopper_tv_settings_privacy_policy_qr_message">Scan this code with your phone to read the Privacy Policy.</string>
+    <string name="podhopper_tv_settings_terms">Terms of Service</string>
+    <string name="podhopper_tv_settings_terms_qr_message">Scan this code with your phone to read the Terms of Service.</string>
+
+    <!-- Playlists -->
+    <string name="podhopper_tv_playlists_empty_title">No playlists</string>
+    <string name="podhopper_tv_playlists_empty_subtitle">Playlists on this TV will show up here.</string>
+    <string name="playlist">Playlist</string>
+    <string name="tv_playlist_empty_title">No episodes</string>
+    <string name="tv_playlist_empty_subtitle">Nothing matches this playlist right now.</string>
+    <string name="tv_playlist_empty_subtitle_manual">This playlist has no episodes.</string>
+    <string name="tv_playlist_play_all">Play all episodes</string>
+    <string name="tv_playlist_play_all_clear_up_next_title">This will clear your Up\u00A0Next</string>
+    <string name="tv_playlist_play_all_clear_up_next_message">We can save your current Up Next as a\u00A0playlist</string>
+    <string name="tv_playlist_play_all_play_without_saving">Play without saving</string>
+    <string name="tv_playlist_play_all_save_and_play">Save and play</string>
+    <plurals name="tv_playlist_all_archived">
+        <item quantity="one">The only episode of this playlist has been archived.</item>
+        <item quantity="other">All %1$d episodes of this playlist have been archived.</item>
+    </plurals>
+
+    <!-- Podcast page -->
+    <string name="search_results_all_episodes">All episodes</string>
+    <string name="tv_podcast_follow">Follow this podcast</string>
+    <string name="tv_podcast_more_info">More info</string>
+    <string name="tv_podcast_info_network">Network</string>
+    <string name="tv_podcast_info_website">Website</string>
+    <string name="tv_podcast_info_schedule">Schedule</string>
+    <string name="tv_podcast_info_next_episode">Next episode</string>
+    <string name="tv_podcast_next_episode_soon">Any day now</string>
+    <string name="tv_podcast_next_episode_tomorrow">Tomorrow</string>
+    <string name="tv_podcast_schedule_hourly">Hourly</string>
+    <string name="tv_podcast_schedule_daily">Daily</string>
+    <string name="tv_podcast_schedule_weekly">Weekly</string>
+    <string name="tv_podcast_schedule_fortnightly">Fortnightly</string>
+    <string name="tv_podcast_schedule_monthly">Monthly</string>
+    <plurals name="tv_podcast_all_archived">
+        <item quantity="one">The only episode of this podcast has been archived.</item>
+        <item quantity="other">All %1$d episodes of this podcast have been archived.</item>
+    </plurals>
+
+    <!-- Podcasts tab -->
+    <string name="tv_your_podcasts_empty_title">Time to fill this up</string>
+    <string name="tv_your_podcasts_empty_subtitle">Followed podcasts show up here, ready to play.</string>
+    <string name="tv_your_podcasts_empty_action_title">Find podcasts</string>
+    <string name="tv_folder_empty_message">This folder has no podcasts.</string>
+
+    <!-- Up Next tab -->
+    <string name="tv_up_next_empty_title">Nothing queued up</string>
+    <string name="tv_up_next_empty_subtitle">Add episodes to Up Next and they\'ll play in order, back to back</string>
+    <string name="tv_up_next_empty_action_title">Add episodes</string>
+
+    <!-- Listening history -->
+    <string name="tv_history_empty_title">No listening history</string>
+    <string name="tv_history_empty_subtitle">Episodes you play will show up here</string>
+
+    <!-- Player -->
+    <string name="tv_nothing_playing_title">Nothing playing</string>
+    <string name="tv_nothing_playing_subtitle">Play an episode and it\'ll show up here.</string>
+    <string name="tv_playback_speed_changed">Playback speed set to %1$s</string>
+    <string name="tv_trim_silence_changed">Trim silence set to %1$s</string>
+    <string name="tv_trim_silence_off">Trim silence off</string>
+    <string name="tv_volume_boost_on">Volume boost on</string>
+    <string name="tv_volume_boost_off">Volume boost off</string>
+
+    <!-- Episode menu -->
+    <string name="tv_episode_details">Episode details</string>
+    <string name="tv_episode_will_play_next">Will play next</string>
+    <string name="tv_episode_will_play_last">Will play last</string>
+    <string name="tv_episode_removed_from_up_next">Removed from Up Next</string>
+    <string name="tv_episode_marked_as_played">Marked as played</string>
+    <string name="tv_episode_marked_as_unplayed">Marked as unplayed</string>
+    <string name="tv_episode_archived">Archived</string>
+    <string name="tv_episode_unarchived">Unarchived</string>
+    <string name="tv_mark_played_confirmation_title">Mark as played?</string>
+    <string name="tv_archive_confirmation_title">Archive episode?</string>
+    <string name="tv_stop_playback_confirmation_message">This will stop the current playback.</string>
+
+</resources>

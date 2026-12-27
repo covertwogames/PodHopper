@@ -352,6 +352,7 @@ private fun DeviceRow(
             "tablet" -> R.string.podhopper_devices_type_tablet
             "car" -> R.string.podhopper_devices_type_car
             "watch" -> R.string.podhopper_devices_type_watch
+            "tv" -> R.string.podhopper_devices_type_tv
             "unknown" -> R.string.podhopper_devices_type_unknown
             else -> R.string.podhopper_devices_type_other
         },

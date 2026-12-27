@@ -35,12 +35,12 @@ import kotlinx.coroutines.withContext
  *
  * When the device ends up signed out, the rule depends on what it is:
  *
- *  - A car or a watch clears its library, however the sign-out happened: Sign Out was tapped, it
- *    was removed from the list on another device, the account was deleted, or the sign-in expired.
- *    Neither can be used signed out, and a signed-out car or watch should never be holding
- *    someone's podcasts for the next driver or wearer to inherit. Signing in again brings the
- *    library back from the account. The same check runs at every start, so a car or watch that is
- *    found signed out with a library still on it is cleared then.
+ *  - A car, a watch or a TV clears its library, however the sign-out happened: Sign Out was
+ *    tapped, it was removed from the list on another device, the account was deleted, or the
+ *    sign-in expired. None of them can be used signed out, and a signed-out car, watch or TV
+ *    should never be holding someone's podcasts for the next driver, wearer or viewer to inherit.
+ *    Signing in again brings the library back from the account. The same check runs at every
+ *    start, so one that is found signed out with a library still on it is cleared then.
  *
  *  - A phone or tablet clears its library only when it was removed from the list on another
  *    device. It learns that by asking the server, after the server has ended its sign-in. Tapping
@@ -60,7 +60,7 @@ class PodHopperDevices @Inject constructor(
     /** One sign-in on the account, as shown on the phone's "Signed-in devices" screen. */
     data class Device(
         val sessionId: String,
-        /** "phone", "tablet", "car", "watch", "other", or "unknown" for an older app version. */
+        /** "phone", "tablet", "car", "watch", "tv", "other", or "unknown" for an older app version. */
         val type: String,
         val model: String,
         val appVersion: String,
@@ -107,7 +107,7 @@ class PodHopperDevices @Inject constructor(
 
     private fun onSignedOut() {
         when (platform) {
-            AppPlatform.Automotive, AppPlatform.WearOs -> {
+            AppPlatform.Automotive, AppPlatform.WearOs, AppPlatform.Tv -> {
                 localData.get().clearIfSignedOut(reason = "this device is signed out", onlyIfSomethingStored = true)
                 supabaseClient.clearEndedByServer()
             }
@@ -218,12 +218,14 @@ class PodHopperDevices @Inject constructor(
     private fun deviceType(): String = when (platform) {
         AppPlatform.Automotive -> "car"
         AppPlatform.WearOs -> "watch"
+        AppPlatform.Tv -> "tv"
         AppPlatform.Phone -> if (Util.isTablet(context)) "tablet" else "phone"
     }
 
     private fun platformName(): String = when (platform) {
         AppPlatform.Automotive -> "automotive"
         AppPlatform.WearOs -> "wearos"
+        AppPlatform.Tv -> "androidtv"
         AppPlatform.Phone -> "android"
     }
 

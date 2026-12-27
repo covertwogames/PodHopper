@@ -19,7 +19,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * PodHopper: drives the watch sign-in screen. The watch shows a pairing code, the user approves it
- * on their phone (Settings, Sync Account to Car or Watch), and the watch then claims a PodHopper
+ * on their phone (Settings, Sync Account to Another Device), and the watch then claims a PodHopper
  * session. Storing that session flips the app to signed in, which swaps the watch to its main
  * screen and starts sync. Mirrors the car's pairing flow, without the email fallback.
  */

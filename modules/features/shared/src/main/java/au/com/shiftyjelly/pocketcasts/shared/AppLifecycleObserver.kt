@@ -169,6 +169,9 @@ class AppLifecycleObserver(
                 // do nothing because feature has not been enabled on Wear OS yet
                 AppPlatform.WearOs -> {}
 
+                // PodHopper: the TV app has its own, smaller observer and never runs this one.
+                AppPlatform.Tv -> {}
+
                 AppPlatform.Phone -> {
                     // For new users we want to auto play when the queue is empty by default
                     settings.autoPlayNextEpisodeOnEmpty.set(true, updateModifiedAt = false)

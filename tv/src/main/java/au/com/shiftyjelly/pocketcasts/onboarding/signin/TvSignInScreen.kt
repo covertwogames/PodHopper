@@ -2,7 +2,6 @@ package au.com.shiftyjelly.pocketcasts.onboarding.signin
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,14 +21,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -38,15 +36,22 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import au.com.shiftyjelly.pocketcasts.compose.AppTheme
+import au.com.shiftyjelly.pocketcasts.component.LocalTvFirstScreenReady
+import au.com.shiftyjelly.pocketcasts.compose.loading.LoadingView
+import au.com.shiftyjelly.pocketcasts.onboarding.tvOnboardingBackground
+import au.com.shiftyjelly.pocketcasts.preferences.Settings
 import au.com.shiftyjelly.pocketcasts.qr.rememberQrPainter
 import au.com.shiftyjelly.pocketcasts.theme.TvButtonDefaults
-import au.com.shiftyjelly.pocketcasts.theme.TvColors
-import au.com.shiftyjelly.pocketcasts.theme.TvTextStyles
-import au.com.shiftyjelly.pocketcasts.ui.theme.Theme
-import au.com.shiftyjelly.pocketcasts.images.R as IR
+import au.com.shiftyjelly.pocketcasts.theme.TvTheme
+import au.com.shiftyjelly.pocketcasts.theme.tvColors
+import au.com.shiftyjelly.pocketcasts.theme.tvTypography
+import timber.log.Timber
 import au.com.shiftyjelly.pocketcasts.localization.R as LR
 
+/**
+ * PodHopper: the TV sign-in screen. Shows the code to enter in the PodHopper app on a phone, the
+ * steps to get there, and the Terms of Service and Privacy Policy as codes a phone can scan.
+ */
 @Composable
 fun TvSignInScreen(
     onSignInComplete: () -> Unit,
@@ -56,251 +61,235 @@ fun TvSignInScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnSignInComplete by rememberUpdatedState(onSignInComplete)
 
+    // This screen is ready to be seen as soon as it is drawn, so the PodHopper splash can lift.
+    val markFirstScreenReady = LocalTvFirstScreenReady.current
+    LaunchedEffect(Unit) {
+        markFirstScreenReady()
+    }
+
     LaunchedEffect(uiState) {
         if (uiState is TvSignInUiState.Complete) {
             currentOnSignInComplete()
         }
     }
 
-    when (val state = uiState) {
-        is TvSignInUiState.Loading -> TvSignInLoading(modifier)
-
-        is TvSignInUiState.Ready -> TvSignInContent(
-            userCode = state.userCode,
-            verificationUri = state.verificationUri,
-            verificationUriComplete = state.verificationUriComplete,
-            modifier = modifier,
-        )
-
-        is TvSignInUiState.Error -> TvSignInError(onRetry = viewModel::retry, modifier = modifier)
-
-        is TvSignInUiState.Complete -> TvSignInLoading(modifier)
-    }
-}
-
-@Composable
-private fun TvSignInLoading(modifier: Modifier = Modifier) {
-    val focusRequester = remember { FocusRequester() }
-
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .fillMaxSize()
-            .background(TvColors.Dark)
-            .focusRequester(focusRequester)
-            .focusable(),
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(
-                painter = painterResource(IR.drawable.ic_pocket_casts_logo),
-                contentDescription = null,
-                modifier = Modifier.size(36.dp),
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(LR.string.tv_onboarding_sign_in_title),
-                color = Color.White,
-                style = TvTextStyles.WelcomeTitle,
-            )
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
-    }
-}
-
-@Composable
-private fun TvSignInError(
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val focusRequester = remember { FocusRequester() }
-
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .fillMaxSize()
-            .background(TvColors.Dark),
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(
-                painter = painterResource(IR.drawable.ic_pocket_casts_logo),
-                contentDescription = null,
-                modifier = Modifier.size(36.dp),
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(LR.string.error_generic_message),
-                color = TvColors.TextSecondary,
-                style = TvTextStyles.SignInSubtitle,
-            )
-            Spacer(modifier = Modifier.height(24.dp))
-            Button(
-                onClick = onRetry,
-                colors = TvButtonDefaults.filledButtonColors(),
-                modifier = Modifier.focusRequester(focusRequester),
-            ) {
-                Text(text = stringResource(LR.string.retry))
-            }
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
-    }
+    TvSignInContent(
+        uiState = uiState,
+        onRetry = viewModel::retry,
+        modifier = modifier,
+    )
 }
 
 @Composable
 private fun TvSignInContent(
-    userCode: List<String>,
-    verificationUri: String,
-    verificationUriComplete: String,
+    uiState: TvSignInUiState,
+    onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val focusRequester = remember { FocusRequester() }
-    val qrPainter = rememberQrPainter(content = verificationUriComplete, size = 118.dp)
-    val url = remember(verificationUri) {
-        verificationUri
-            .removePrefix("https://")
-            .removePrefix("http://")
-            .trimEnd('/')
-    }
-
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .fillMaxSize()
-            .background(TvColors.Dark)
-            .focusRequester(focusRequester)
-            .focusable(),
+            .tvOnboardingBackground(MaterialTheme.tvColors.backgroundBase, MaterialTheme.tvColors.backgroundSunken),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(horizontal = 48.dp, vertical = 27.dp),
         ) {
-            Image(
-                painter = painterResource(IR.drawable.ic_pocket_casts_logo),
-                contentDescription = null,
-                modifier = Modifier.size(36.dp),
-            )
-            Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = stringResource(LR.string.tv_onboarding_sign_in_title),
-                color = Color.White,
-                style = TvTextStyles.WelcomeTitle,
+                text = stringResource(LR.string.podhopper_tv_pairing_title),
+                color = MaterialTheme.tvColors.textPrimary,
+                style = MaterialTheme.tvTypography.title2.copy(textAlign = TextAlign.Center),
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(LR.string.tv_onboarding_sign_in_instructions),
-                color = TvColors.TextSecondary,
-                style = TvTextStyles.SignInSubtitle,
-            )
-            Spacer(modifier = Modifier.height(24.dp))
-            Box(
-                modifier = Modifier
-                    .background(Color.White, RoundedCornerShape(4.dp))
-                    .padding(4.dp),
+            Spacer(modifier = Modifier.height(28.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(56.dp),
             ) {
-                Image(
-                    painter = qrPainter,
-                    contentDescription = stringResource(LR.string.tv_onboarding_sign_in_instructions),
-                    modifier = Modifier.size(118.dp),
-                )
-            }
-            Spacer(modifier = Modifier.height(24.dp))
-            Box(
-                modifier = Modifier
-                    .width(377.dp)
-                    .height(0.5.dp)
-                    .background(TvColors.Divider),
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(LR.string.tv_sign_in_or_enter_code),
-                color = TvColors.TextSecondary,
-                style = TvTextStyles.SignInSubtitle,
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                userCode.forEach { char ->
-                    CodeCharacterBox(character = char)
+                Column(modifier = Modifier.width(360.dp)) {
+                    Text(
+                        text = stringResource(LR.string.podhopper_tv_pairing_instructions),
+                        color = MaterialTheme.tvColors.textPrimary,
+                        style = MaterialTheme.tvTypography.subtitle1,
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = stringResource(LR.string.podhopper_tv_pairing_no_account),
+                        color = MaterialTheme.tvColors.textSecondary,
+                        style = MaterialTheme.tvTypography.body,
+                    )
                 }
-            }
-            Spacer(modifier = Modifier.height(12.dp))
-            val formattedGoToUrl = stringResource(LR.string.tv_sign_in_go_to_url, url)
-            val urlStart = formattedGoToUrl.indexOf(url)
-            Text(
-                text = buildAnnotatedString {
-                    append(formattedGoToUrl)
-                    addStyle(SpanStyle(color = TvColors.TextSecondary), 0, formattedGoToUrl.length)
-                    if (urlStart >= 0) {
-                        addStyle(
-                            SpanStyle(color = Color.White, fontWeight = FontWeight.Bold),
-                            urlStart,
-                            urlStart + url.length,
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .width(320.dp)
+                        .heightIn(min = 150.dp),
+                ) {
+                    when (uiState) {
+                        is TvSignInUiState.Ready -> TvSignInCode(code = uiState.code)
+
+                        is TvSignInUiState.Expired -> TvSignInProblem(
+                            message = stringResource(LR.string.podhopper_tv_pairing_expired),
+                            onRetry = onRetry,
+                        )
+
+                        is TvSignInUiState.Error -> TvSignInProblem(
+                            message = stringResource(LR.string.podhopper_tv_pairing_error),
+                            onRetry = onRetry,
+                        )
+
+                        is TvSignInUiState.Loading, is TvSignInUiState.Complete -> LoadingView(
+                            color = MaterialTheme.tvColors.textPrimary,
+                            modifier = Modifier.size(48.dp),
                         )
                     }
-                },
-                style = TvTextStyles.SignInSubtitle,
+                }
+            }
+            Spacer(modifier = Modifier.height(28.dp))
+            Text(
+                text = stringResource(LR.string.podhopper_tv_terms_notice),
+                color = MaterialTheme.tvColors.textSecondary,
+                style = MaterialTheme.tvTypography.body.copy(textAlign = TextAlign.Center),
             )
+            Spacer(modifier = Modifier.height(14.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(48.dp)) {
+                TvSignInLegalCode(
+                    label = stringResource(LR.string.podhopper_tv_terms_scan),
+                    url = Settings.INFO_TOS_URL,
+                )
+                TvSignInLegalCode(
+                    label = stringResource(LR.string.podhopper_tv_privacy_scan),
+                    url = Settings.INFO_PRIVACY_URL,
+                )
+            }
         }
-    }
-
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
     }
 }
 
 @Composable
-private fun CodeCharacterBox(
-    character: String,
+private fun TvSignInCode(
+    code: String,
     modifier: Modifier = Modifier,
 ) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .size(width = 48.dp, height = 56.dp)
-            .background(TvColors.BgActive20, RoundedCornerShape(8.dp)),
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier,
     ) {
         Text(
-            text = character,
-            color = TvColors.TextSecondary,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
+            text = stringResource(LR.string.podhopper_tv_pairing_code_label),
+            color = MaterialTheme.tvColors.textSecondary,
+            style = MaterialTheme.tvTypography.callout,
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Text(
+            text = code,
+            color = MaterialTheme.tvColors.textPrimary,
+            style = MaterialTheme.tvTypography.title1.copy(
+                fontSize = 54.sp,
+                lineHeight = 62.sp,
+                letterSpacing = 8.sp,
+                textAlign = TextAlign.Center,
+            ),
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Text(
+            text = stringResource(LR.string.podhopper_tv_pairing_waiting),
+            color = MaterialTheme.tvColors.textSecondary,
+            style = MaterialTheme.tvTypography.body,
+        )
+    }
+}
+
+@Composable
+private fun TvSignInProblem(
+    message: String,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val focusRequester = remember { FocusRequester() }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = modifier,
+    ) {
+        Text(
+            text = message,
+            color = MaterialTheme.tvColors.textPrimary,
+            style = MaterialTheme.tvTypography.body.copy(textAlign = TextAlign.Center),
+        )
+        Spacer(modifier = Modifier.height(18.dp))
+        Button(
+            onClick = onRetry,
+            colors = TvButtonDefaults.filledButtonColors(),
+            modifier = Modifier.focusRequester(focusRequester),
+        ) {
+            Text(text = stringResource(LR.string.podhopper_tv_pairing_retry))
+        }
+    }
+    LaunchedEffect(Unit) {
+        runCatching { focusRequester.requestFocus() }.onFailure { Timber.e(it, "Failed to request focus") }
+    }
+}
+
+@Composable
+private fun TvSignInLegalCode(
+    label: String,
+    url: String,
+    modifier: Modifier = Modifier,
+) {
+    val qrPainter = rememberQrPainter(content = url, size = LegalQrSize)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier,
+    ) {
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(5.dp))
+                .background(Color.White)
+                .padding(5.dp),
+        ) {
+            Image(
+                painter = qrPainter,
+                contentDescription = null,
+                modifier = Modifier.size(LegalQrSize),
+            )
+        }
+        Column {
+            Text(
+                text = label,
+                color = MaterialTheme.tvColors.textPrimary,
+                style = MaterialTheme.tvTypography.caption1,
+            )
+            Text(
+                text = url.removePrefix("https://"),
+                color = MaterialTheme.tvColors.textSecondary,
+                style = MaterialTheme.tvTypography.caption1,
+            )
+        }
+    }
+}
+
+private val LegalQrSize = 76.dp
+
+@Preview(device = Devices.TV_1080p)
+@Composable
+private fun TvSignInScreenCodePreview() {
+    TvTheme {
+        TvSignInContent(
+            uiState = TvSignInUiState.Ready(code = "482917"),
+            onRetry = {},
         )
     }
 }
 
 @Preview(device = Devices.TV_1080p)
 @Composable
-private fun TvSignInScreenLoadingPreview() {
-    AppTheme(themeType = Theme.ThemeType.EXTRA_DARK) {
-        MaterialTheme {
-            TvSignInLoading()
-        }
-    }
-}
-
-@Preview(device = Devices.TV_1080p)
-@Composable
-private fun TvSignInScreenErrorPreview() {
-    AppTheme(themeType = Theme.ThemeType.EXTRA_DARK) {
-        MaterialTheme {
-            TvSignInError(onRetry = {})
-        }
-    }
-}
-
-@Preview(device = Devices.TV_1080p)
-@Composable
-private fun TvSignInScreenContentPreview() {
-    AppTheme(themeType = Theme.ThemeType.EXTRA_DARK) {
-        MaterialTheme {
-            TvSignInContent(
-                userCode = listOf("J", "M", "R", "3", "W", "2"),
-                verificationUri = "https://pocketcasts.com/pair",
-                verificationUriComplete = "https://pocketcasts.com/pair?code=JMR3W2",
-            )
-        }
+private fun TvSignInScreenExpiredPreview() {
+    TvTheme {
+        TvSignInContent(
+            uiState = TvSignInUiState.Expired,
+            onRetry = {},
+        )
     }
 }

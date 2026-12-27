@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import au.com.shiftyjelly.pocketcasts.coroutines.di.ApplicationScope
 import au.com.shiftyjelly.pocketcasts.preferences.Settings
+import au.com.shiftyjelly.pocketcasts.utils.Util
 import au.com.shiftyjelly.pocketcasts.utils.log.LogBuffer
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.text.SimpleDateFormat
@@ -31,8 +32,9 @@ import org.json.JSONObject
  *  - On the account: the same facts, sent once per account through the accept_terms function.
  *    The server stamps its own time on the row and keeps the first record for each version.
  *
- * Only the phone app records agreement. The car and the watch cannot create accounts; they show a
- * notice on their sign-in screens instead.
+ * The phone app and the TV app record agreement. The TV's sign-in screen says that signing in
+ * means agreeing, and a sign-in completed there is recorded with that method. The car and the
+ * watch cannot create accounts; they show a notice on their sign-in screens instead.
  */
 @Singleton
 class PodHopperTerms @Inject constructor(
@@ -95,7 +97,7 @@ class PodHopperTerms @Inject constructor(
             }
             val params = JSONObject()
                 .put("p_version", TERMS_VERSION)
-                .put("p_platform", "android")
+                .put("p_platform", if (Util.isTv(context)) "androidtv" else "android")
                 .put("p_app_version", settings.getVersion())
                 .put("p_method", prefs.getString(PREF_METHOD, METHOD_NOTICE))
             val agreedAtMs = prefs.getLong(PREF_AGREED_AT_MS, 0L)

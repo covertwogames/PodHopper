@@ -14,4 +14,10 @@ enum class AppPlatform(
     WearOs(
         analyticsValue = DeviceType.Watch,
     ),
+
+    // PodHopper: the Android TV app. PodHopper sends no analytics, so this label is never read;
+    // the phone's value stands in because the label set has no TV entry to rely on.
+    Tv(
+        analyticsValue = DeviceType.Phone,
+    ),
 }

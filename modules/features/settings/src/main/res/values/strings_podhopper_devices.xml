@@ -15,6 +15,7 @@
     <string name="podhopper_devices_type_tablet">Tablet</string>
     <string name="podhopper_devices_type_car">Car</string>
     <string name="podhopper_devices_type_watch">Watch</string>
+    <string name="podhopper_devices_type_tv">TV</string>
     <string name="podhopper_devices_type_other">Device</string>
     <string name="podhopper_devices_type_unknown">Unknown device</string>
     <!-- Kind of device, then its model. For example: Car: Cadillac LYRIQ -->
@@ -29,7 +30,7 @@
     <string name="podhopper_devices_sign_out">Sign out</string>
     <string name="podhopper_devices_sign_out_others">Sign out of all other devices</string>
     <string name="podhopper_devices_cancel">Cancel</string>
-    <string name="podhopper_devices_confirm_one">Sign this device out of your PodHopper account? A car or watch clears the podcasts stored on it. A phone or tablet does too when it is signed out from here.</string>
+    <string name="podhopper_devices_confirm_one">Sign this device out of your PodHopper account? A car, watch or TV clears the podcasts stored on it. A phone or tablet does too when it is signed out from here.</string>
     <string name="podhopper_devices_confirm_others">Sign every other device out of your PodHopper account? Each one clears the podcasts stored on it and has to sign in again. This device stays signed in.</string>
     <string name="podhopper_devices_working">Signing out...</string>
     <string name="podhopper_devices_done_one">That device has been signed out.</string>
