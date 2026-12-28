@@ -72,3 +72,4 @@ developer.properties
 
 app/src/main/assets/discover_blocklist.txt
 automotive/src/main/assets/discover_blocklist.txt
+tv/src/main/assets/discover_blocklist.txt
